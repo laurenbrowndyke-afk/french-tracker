@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mon Progrès" />
+  <title>Mon Progrès en Français</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #fdf8f5;
+      font-family: 'Jost', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tracker {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #fff5f7 0%, #fdf0eb 40%, #faf5f0 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .tracker::before {
+      content: '';
+      position: fixed;
+      top: -100px; right: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,182,193,0.18) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .tracker::after {
+      content: '';
+      position: fixed;
+      bottom: -80px; left: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(245,230,210,0.25) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .header {
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(210,170,160,0.2);
+      padding: 20px 20px 16px;
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 860px; margin: 0 auto;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    .logo-eyebrow {
+      font-size: 9px; letter-spacing: 0.3em;
+      color: #c9a0a0; text-transform: uppercase; margin-bottom: 4px;
+    }
+
+    .logo-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 400;
+      color: #5a3a3a; font-style: italic;
+    }
+
+    .logo-sub {
+      font-size: 10px; color: #c9a0a0;
+      letter-spacing: 0.1em; margin-top: 3px; font-weight: 300;
+    }
+
+    .tabs {
+      display: flex; gap: 4px;
+      background: rgba(255,240,240,0.6);
+      border-radius: 30px; padding: 4px;
+      border: 1px solid rgba(210,170,160,0.2);
+    }
+
+    .tab {
+      padding: 7px 16px; border-radius: 24px;
+      border: none; background: transparent;
+      color: #c9a0a0; cursor: pointer;
+      font-size: 11px; letter-spacing: 0.1em;
+      font-family: 'Jost', sans-serif; font-weight: 400;
+      transition: all 0.25s ease;
+    }
+
+    .tab.active {
+      background: white; color: #7a4a4a;
+      box-shadow: 0 2px 12px rgba(180,120,120,0.12);
+    }
+
+    .content {
+      max-width: 860px; margin: 0 auto;
+      padding: 24px 16px 40px;
+      position: relative; z-index: 1;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(220,185,175,0.25);
+      border-radius: 18px; padding: 22px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 24px rgba(180,120,100,0.06);
+    }
+
+    .card-label {
+      font-size: 9px; color: #c9a0a0;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      margin-bottom: 14px; font-weight: 500;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px; margin-bottom: 16px;
+    }
+
+    @media (min-width: 500px) {
+      .stat-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(220,185,175,0.2);
+      border-radius: 14px; padding: 16px 16px 14px;
+      box-shadow: 0 2px 14px rgba(180,120,100,0.05);
+    }
+
+    .stat-label {
+      font-size: 9px; color: #c9a0a0;
+      letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 7px;
+    }
+
+    .stat-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px; font-weight: 300; line-height: 1; color: #7a4a4a;
+    }
+
+    .stat-sub { font-size: 10px; color: #c9a0a0; margin-top: 5px; font-weight: 300; }
+
+    .progress-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+
+    .progress-pct {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 34px; font-weight: 300; color: #7a4a4a; line-height: 1;
+    }
+
+    .level-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: linear-gradient(135deg, rgba(240,200,190,0.3), rgba(220,185,210,0.2));
+      border: 1px solid rgba(220,185,175,0.35);
+      border-radius: 30px; padding: 7px 16px;
+      font-size: 13px; color: #7a4a4a;
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+    }
+
+    .progress-bar-bg {
+      background: rgba(220,185,175,0.18);
+      border-radius: 50px; height: 8px; overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, #e8b4b8, #f0c8b0, #e8a8b0);
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .progress-footnotes {
+      display: flex; justify-content: space-between; margin-top: 8px;
+    }
+
+    .progress-footnotes span { font-size: 10px; color: #c9a0a0; font-weight: 300; }
+
+    .milestone-row { display: flex; flex-direction: column; gap: 16px; }
+
+    .milestone-item { display: flex; align-items: center; gap: 12px; }
+
+    .milestone-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      border: 1px solid rgba(220,185,175,0.25);
+    }
+
+    .milestone-icon.reached { background: linear-gradient(135deg, #fde8e8, #fdf0e8); }
+    .milestone-icon.pending { background: rgba(240,230,225,0.4); }
+
+    .milestone-text { flex: 1; min-width: 0; }
+
+    .milestone-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px; color: #5a3a3a; font-weight: 500; margin-bottom: 2px;
+    }
+
+    .milestone-name.pending { color: #c9a0a0; font-weight: 400; }
+
+    .milestone-date { font-size: 10px; color: #c9a0a0; letter-spacing: 0.05em; }
+
+    .milestone-bar-bg {
+      background: rgba(220,185,175,0.15);
+      border-radius: 50px; height: 4px; margin-top: 6px; overflow: hidden;
+    }
+
+    .milestone-bar-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, #e8b4b8, #f0c8b0);
+      transition: width 0.6s ease;
+    }
+
+    .milestone-pct {
+      font-size: 11px; font-weight: 500; color: #c9a0a0;
+      min-width: 72px; text-align: right; flex-shrink: 0;
+    }
+
+    .milestone-pct.reached { color: #d4a0a0; }
+    .milestone-pct.inprogress { color: #e8a0a8; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    .next-emoji { font-size: 44px; margin-bottom: 6px; }
+
+    .next-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px; color: #7a4a4a; font-style: italic; margin-bottom: 4px;
+    }
+
+    .next-desc { font-size: 13px; color: #c9a0a0; margin-bottom: 12px; font-weight: 300; }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(220,185,175,0.3), transparent);
+      margin: 10px 0;
+    }
+
+    .next-hours { font-size: 13px; color: #e8a0a8; }
+    .next-days { font-size: 11px; color: #c9a0a0; margin-top: 4px; font-weight: 300; }
+
+    .mix-row { margin-bottom: 10px; }
+
+    .mix-label-row {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: #a07070; margin-bottom: 4px; font-weight: 300;
+    }
+
+    .mix-bar-bg {
+      background: rgba(220,185,175,0.15);
+      border-radius: 50px; height: 5px; overflow: hidden;
+    }
+
+    .mix-bar-fill {
+      height: 100%; border-radius: 50px;
+      background: linear-gradient(90deg, #e8b4b8, #f5d0c0);
+    }
+
+    /* LOG FORM */
+    .form-label {
+      display: block; font-size: 9px; color: #c9a0a0;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      margin-bottom: 7px; font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,248,245,0.8);
+      border: 1px solid rgba(220,185,175,0.3);
+      border-radius: 10px; color: #5a3a3a;
+      font-size: 13px; font-family: 'Jost', sans-serif;
+      font-weight: 300; outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .form-input:focus { border-color: rgba(220,160,160,0.5); }
+
+    .form-group { margin-bottom: 18px; }
+
+    .log-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px; color: #7a4a4a; font-style: italic;
+      margin-bottom: 22px; font-weight: 300;
+    }
+
+    .type-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .type-pill {
+      padding: 7px 14px; border-radius: 24px;
+      border: 1px solid rgba(220,185,175,0.3);
+      background: transparent; color: #c9a0a0;
+      cursor: pointer; font-size: 11px;
+      font-family: 'Jost', sans-serif; font-weight: 400;
+      letter-spacing: 0.05em; transition: all 0.2s;
+    }
+
+    .type-pill.selected {
+      background: linear-gradient(135deg, rgba(240,200,190,0.4), rgba(230,190,210,0.3));
+      border-color: rgba(220,160,160,0.4); color: #7a4a4a;
+    }
+
+    .submit-btn {
+      padding: 13px 36px;
+      background: linear-gradient(135deg, #e8b4b8, #f0c8b0);
+      border: none; border-radius: 30px; color: white;
+      font-size: 12px; font-family: 'Jost', sans-serif;
+      font-weight: 500; letter-spacing: 0.15em;
+      text-transform: uppercase; cursor: pointer;
+      transition: all 0.25s;
+      box-shadow: 0 4px 18px rgba(220,150,150,0.25);
+    }
+
+    .saved-msg {
+      margin-left: 14px; font-size: 11px; color: #d4a0a8;
+      font-style: italic; font-family: 'Cormorant Garamond', serif;
+      opacity: 0; transition: opacity 0.3s;
+    }
+
+    .saved-msg.show { opacity: 1; }
+
+    /* HISTORY */
+    .session-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 14px;
+      background: rgba(255,248,245,0.6);
+      border: 1px solid rgba(220,185,175,0.18);
+      border-radius: 12px; margin-bottom: 10px;
+    }
+
+    .session-left { display: flex; gap: 12px; align-items: center; }
+
+    .session-hours {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 300; color: #e8a0a8; min-width: 48px;
+    }
+
+    .session-type { font-size: 13px; color: #5a3a3a; margin-bottom: 2px; }
+    .session-date { font-size: 11px; color: #c9a0a0; font-weight: 300; }
+
+    .session-notes {
+      font-size: 11px; color: #c9a0a0; margin-top: 3px;
+      font-style: italic; font-family: 'Cormorant Garamond', serif;
+    }
+
+    .delete-btn {
+      background: none; border: none; color: rgba(200,160,160,0.35);
+      cursor: pointer; font-size: 14px; padding: 4px 8px;
+      transition: color 0.2s; line-height: 1; flex-shrink: 0;
+    }
+
+    .delete-btn:hover { color: #e8a0a8; }
+
+    .empty-msg {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; color: #d4b8b8;
+      font-size: 16px; padding: 12px 0; font-weight: 300;
+    }
+
+    .footer {
+      text-align: center; padding: 28px 20px;
+      font-size: 9px; letter-spacing: 0.28em;
+      color: rgba(200,160,160,0.35); text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+<div class="tracker">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div>
+        <div class="logo-eyebrow">Alliance Française · Raleigh</div>
+        <div class="logo-title">Mon Progrès en Français</div>
+        <div class="logo-sub">C1 by June 15, 2027 · 2.5 hrs daily</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="tab" onclick="switchTab('log')">Log</button>
+        <button class="tab" onclick="switchTab('history')">History</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Hours</div>
+          <div class="stat-value" id="stat-hours">0.0</div>
+          <div class="stat-sub" id="stat-hours-sub">of 850 hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Days Studied</div>
+          <div class="stat-value" id="stat-days">0</div>
+          <div class="stat-sub" id="stat-days-sub">of 0 elapsed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Days Remaining</div>
+          <div class="stat-value" id="stat-remaining">—</div>
+          <div class="stat-sub">June 15, 2027</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">On Track?</div>
+          <div class="stat-value" id="stat-track" style="font-size:22px;">—</div>
+          <div class="stat-sub" id="stat-track-sub"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="progress-header">
+          <div>
+            <div class="card-label">Overall Progress to C1</div>
+            <div class="progress-pct" id="progress-pct">0.0%</div>
+          </div>
+          <div class="level-badge" id="level-badge">— Just Starting</div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-footnotes">
+          <span id="prog-left">0.0 hours completed</span>
+          <span>850 hours goal</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Level Milestones</div>
+        <div class="milestone-row" id="milestones"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" id="next-card">
+          <div class="card-label">Next Milestone</div>
+          <div class="next-emoji" id="next-emoji">🩰</div>
+          <div class="next-name" id="next-name">A1</div>
+          <div class="next-desc" id="next-desc">Beginner</div>
+          <div class="divider"></div>
+          <div class="next-hours" id="next-hours">100.0 hours to go</div>
+          <div class="next-days" id="next-days">~40 days at 2.5 hrs/day</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Study Mix</div>
+          <div id="study-mix"><div class="empty-msg">No sessions logged yet</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div id="tab-log" class="tab-panel">
+      <div class="card" style="padding: 28px 24px;">
+        <div class="card-label">Log a Study Session</div>
+        <div class="log-tagline">Every hour brings you closer to Paris</div>
+
+        <div class="two-col" style="margin-bottom:0">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" id="form-date" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hours Studied</label>
+            <input type="number" id="form-hours" class="form-input" min="0.1" max="12" step="0.25" placeholder="e.g. 2.5" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Session Type</label>
+          <div class="type-pills" id="type-pills"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (optional)</label>
+          <textarea id="form-notes" class="form-input" rows="3" placeholder="What did you work on today?" style="resize:vertical"></textarea>
+        </div>
+
+        <div style="display:flex;align-items:center;">
+          <button class="submit-btn" onclick="saveSession()">Save Session</button>
+          <span class="saved-msg" id="saved-msg">Saved, well done ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-label" id="history-label">Session History</div>
+        <div id="history-list"><div class="empty-msg">No sessions yet — start today</div></div>
+      </div>
+    </div>
+
+    <div class="footer">TEF Études · Alliance Française Raleigh · Goal C1 · June 15, 2027</div>
+  </div>
+</div>
+
+<script>
+  const LEVELS = [
+    { name: "A1", hours: 100, cumulative: 100, emoji: "🩰", desc: "Beginner" },
+    { name: "A2", hours: 150, cumulative: 250, emoji: "🪽", desc: "Elementary" },
+    { name: "B1", hours: 200, cumulative: 450, emoji: "🦢", desc: "Intermediate" },
+    { name: "B2", hours: 200, cumulative: 650, emoji: "🫧", desc: "Upper-Intermediate" },
+    { name: "C1", hours: 200, cumulative: 850, emoji: "🥂", desc: "Advanced" },
+  ];
+
+  const MILESTONE_DATES = {
+    A1: "June 17, 2026", A2: "August 26, 2026",
+    B1: "December 14, 2026", B2: "March 24, 2027", C1: "June 3, 2027"
+  };
+
+  const GOAL = 850;
+  const DAILY = 2.5;
+  const START = new Date("2026-04-07");
+  const EXAM  = new Date("2027-06-15");
+  const SESSION_TYPES = ["Self-study","Tutoring","Listening","Speaking","Reading","Writing","Immersion"];
+
+  let selectedType = "Self-study";
+  let sessions = JSON.parse(localStorage.getItem("french_tracker_v1") || "[]");
+
+  function save() { localStorage.setItem("french_tracker_v1", JSON.stringify(sessions)); }
+
+  function daysBetween(a, b) { return Math.floor((b - a) / 86400000); }
+
+  function getCurrentLevel(h) {
+    for (let i = LEVELS.length - 1; i >= 0; i--) if (h >= LEVELS[i].cumulative) return LEVELS[i];
+    return null;
+  }
+
+  function getNextLevel(h) {
+    for (let i = 0; i < LEVELS.length; i++) if (h < LEVELS[i].cumulative) return LEVELS[i];
+    return null;
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    const tabs = document.querySelectorAll('.tab');
+    const map = { dashboard: 0, log: 1, history: 2 };
+    tabs[map[name]].classList.add('active');
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'history') renderHistory();
+  }
+
+  function renderDashboard() {
+    const total = sessions.reduce((s, r) => s + Number(r.hours), 0);
+    const uniqueDays = new Set(sessions.map(s => s.date)).size;
+    const elapsed = Math.max(0, daysBetween(START, new Date()));
+    const remaining = Math.max(0, daysBetween(new Date(), EXAM));
+    const pct = Math.min((total / GOAL) * 100, 100);
+    const onTrack = total >= elapsed * DAILY;
+    const current = getCurrentLevel(total);
+    const next = getNextLevel(total);
+
+    document.getElementById('stat-hours').textContent = total.toFixed(1);
+    document.getElementById('stat-days').textContent = uniqueDays;
+    document.getElementById('stat-days-sub').textContent = `of ${elapsed} elapsed`;
+    document.getElementById('stat-remaining').textContent = remaining;
+    document.getElementById('stat-track').textContent = onTrack ? 'yes ✓' : 'no ✗';
+    document.getElementById('stat-track').style.color = onTrack ? '#b8d4b0' : '#e8a0a8';
+    document.getElementById('stat-track-sub').textContent = `target: ${(elapsed * DAILY).toFixed(0)} hrs`;
+    document.getElementById('progress-pct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('prog-left').textContent = total.toFixed(1) + ' hours completed';
+    document.getElementById('level-badge').textContent = current
+      ? `${current.emoji} Level ${current.name} — ${current.desc}`
+      : 'Just Starting';
+
+    // Milestones
+    const mEl = document.getElementById('milestones');
+    mEl.innerHTML = '';
+    LEVELS.forEach((level, i) => {
+      const reached = total >= level.cumulative;
+      const inProg = !reached && (i === 0 || total >= LEVELS[i-1].cumulative);
+      const prevCum = i > 0 ? LEVELS[i-1].cumulative : 0;
+      const p = inProg ? ((total - prevCum) / level.hours) * 100 : reached ? 100 : 0;
+      const pctText = reached ? 'complete' : inProg ? `${p.toFixed(0)}%` : `${(level.cumulative - total).toFixed(0)} hrs away`;
+      mEl.innerHTML += `
+        <div>
+          <div class="milestone-item">
+            <div class="milestone-icon ${reached || inProg ? 'reached' : 'pending'}">${level.emoji}</div>
+            <div class="milestone-text">
+              <div class="milestone-name ${reached || inProg ? '' : 'pending'}">${level.name} — ${level.desc}${reached ? ' ✓' : ''}</div>
+              <div class="milestone-date">${MILESTONE_DATES[level.name]} · ${level.cumulative} hrs</div>
+              <div class="milestone-bar-bg"><div class="milestone-bar-fill" style="width:${Math.min(p,100)}%"></div></div>
+            </div>
+            <div class="milestone-pct ${reached ? 'reached' : inProg ? 'inprogress' : ''}">${pctText}</div>
+          </div>
+        </div>`;
+    });
+
+    // Next milestone
+    if (next) {
+      const left = next.cumulative - total;
+      document.getElementById('next-emoji').textContent = next.emoji;
+      document.getElementById('next-name').textContent = next.name;
+      document.getElementById('next-desc').textContent = next.desc;
+      document.getElementById('next-hours').textContent = left.toFixed(1) + ' hours to go';
+      document.getElementById('next-days').textContent = `~${Math.ceil(left / DAILY)} days at 2.5 hrs/day`;
+      document.getElementById('next-card').style.display = '';
+    } else {
+      document.getElementById('next-card').style.display = 'none';
+    }
+
+    // Study mix
+    const mixEl = document.getElementById('study-mix');
+    const breakdown = SESSION_TYPES.map(t => ({
+      type: t, hrs: sessions.filter(s => s.type === t).reduce((a, s) => a + Number(s.hours), 0)
+    })).filter(x => x.hrs > 0);
+    if (!breakdown.length) {
+      mixEl.innerHTML = '<div class="empty-msg">No sessions logged yet</div>';
+    } else {
+      mixEl.innerHTML = breakdown.map(({ type, hrs }) => `
+        <div class="mix-row">
+          <div class="mix-label-row"><span>${type}</span><span>${hrs.toFixed(1)} h</span></div>
+          <div class="mix-bar-bg"><div class="mix-bar-fill" style="width:${Math.min((hrs/Math.max(total,1))*100,100)}%"></div></div>
+        </div>`).join('');
+    }
+  }
+
+  function renderHistory() {
+    const sorted = [...sessions].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 20);
+    document.getElementById('history-label').textContent =
+      `Session History${sessions.length ? ' · ' + sessions.length + ' total' : ''}`;
+    const el = document.getElementById('history-list');
+    if (!sorted.length) {
+      el.innerHTML = '<div class="empty-msg">No sessions yet — start today</div>';
+      return;
+    }
+    el.innerHTML = sorted.map(s => `
+      <div class="session-item">
+        <div class="session-left">
+          <div class="session-hours">${Number(s.hours).toFixed(1)}h</div>
+          <div>
+            <div class="session-type">${s.type} <span class="session-date">· ${s.date}</span></div>
+            ${s.notes ? `<div class="session-notes">"${s.notes}"</div>` : ''}
+          </div>
+        </div>
+        <button class="delete-btn" onclick="deleteSession(${s.id})">✕</button>
+      </div>`).join('');
+  }
+
+  function deleteSession(id) {
+    sessions = sessions.filter(s => s.id !== id);
+    save(); renderHistory(); renderDashboard();
+  }
+
+  function saveSession() {
+    const date  = document.getElementById('form-date').value;
+    const hours = parseFloat(document.getElementById('form-hours').value);
+    const notes = document.getElementById('form-notes').value.trim();
+    if (!date || isNaN(hours) || hours <= 0) return;
+    sessions.push({ id: Date.now(), date, hours, type: selectedType, notes });
+    save();
+    document.getElementById('form-hours').value = '';
+    document.getElementById('form-notes').value = '';
+    const msg = document.getElementById('saved-msg');
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 2500);
+    renderDashboard();
+  }
+
+  function buildTypePills() {
+    const el = document.getElementById('type-pills');
+    el.innerHTML = SESSION_TYPES.map(t => `
+      <button class="type-pill${t === selectedType ? ' selected' : ''}" onclick="selectType('${t}')">${t}</button>
+    `).join('');
+  }
+
+  function selectType(t) {
+    selectedType = t;
+    buildTypePills();
+  }
+
+  // Set today's date as default
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('form-date').value = today;
+
+  buildTypePills();
+  renderDashboard();
+</script>
+</body>
+</html>
